@@ -1,0 +1,25 @@
+
+name: Obtener CHAT ID
+
+on:
+  workflow_dispatch:
+
+jobs:
+  obtener-id:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar grupo
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+        run: |
+          RESPONSE=$(curl -fsS \
+            "https://api.telegram.org/bot${BOT_TOKEN}/getUpdates")
+
+          echo "$RESPONSE" | jq -r '
+            .result[]?
+            | select(
+                .message.chat.type == "group"
+                or .message.chat.type == "supergroup"
+              )
+            | "CHAT_ID=\(.message.chat.id) | GRUPO=\(.message.chat.title)"
+          '
